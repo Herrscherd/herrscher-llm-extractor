@@ -1,0 +1,7 @@
+[
+  {
+    "id": "llm.setup.about",
+    "description": "Description of the LLM extractor module",
+    "other": "pulls facts and preferences out of turns"
+  }
+]
