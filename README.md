@@ -15,11 +15,13 @@ Status: live.
 
 ## What it is, in the plugin model
 
-It is a library rather than a plugin: it registers no `contracts.Plugin`, it
-extends the orchestrator.
+It extends the orchestrator: it registers itself as
+`orchestrator.RegisterExtractor("llm", …)`, so a session selects it with
+`--extractor llm`.
 
-It registers itself as `orchestrator.RegisterExtractor("llm", …)`, so a session
-selects it with `--extractor llm`.
+It also registers a `contracts.Plugin` of the extractor category under the kind
+`llm`. That plugin carries no port: it only declares the module's place in the
+setup.
 
 It implements `orchestrator.Extractor`, which is
 `Extract(ctx, journal, transcript) ([]orchestrator.Candidate, error)`.
