@@ -1,9 +1,9 @@
 github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
 github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
-github.com/Herrscherd/herrscher-contracts v0.76.1-0.20261211050523-82153e0fd522 h1:nphTP8drFcRhWASqJnlKZW+hAjTI3W/vwa13ji17Myw=
-github.com/Herrscherd/herrscher-contracts v0.76.1-0.20261211050523-82153e0fd522/go.mod h1:PBkn9zC/t1c6VMo7BvsbUZJODrI2aSPrOa3e4XymUfI=
-github.com/Herrscherd/herrscher-orchestrator v0.8.1-0.20261211051510-45895ea9e39c h1:DHdYuQLpFaeWvBCCW9GmCaUL3yP9Vti7dVsz4b1L0OM=
-github.com/Herrscherd/herrscher-orchestrator v0.8.1-0.20261211051510-45895ea9e39c/go.mod h1:Zjo+QSkTRsgw6vd+IDCREngsygsYcZtLjSIvcsc9Fhc=
+github.com/Herrscherd/herrscher-contracts v0.129.0 h1:OCb+jg8s55rkSOLHFhQu6NpqU15eNXlBJ5e+d9bIhpE=
+github.com/Herrscherd/herrscher-contracts v0.129.0/go.mod h1:PBkn9zC/t1c6VMo7BvsbUZJODrI2aSPrOa3e4XymUfI=
+github.com/Herrscherd/herrscher-orchestrator v0.12.0 h1:czvADkWnF+8RnX+6rjeX1HNIXgB4ifL1q4ddi0sLCzA=
+github.com/Herrscherd/herrscher-orchestrator v0.12.0/go.mod h1:02skODWH87uNqbxjexj0yKB+n2T0frMvkVs01Ii98rU=
 github.com/bahlo/generic-list-go v0.2.0 h1:5sz/EEAK+ls5wF+NeqDpk5+iNdMDXrh3z3nPnH1Wvgk=
 github.com/bahlo/generic-list-go v0.2.0/go.mod h1:2KvAjgMlE5NNynlg/5iLrrCCZ2+5xWbdbCW3pNTGyYg=
 github.com/buger/jsonparser v1.1.2 h1:frqHqw7otoVbk5M8LlE/L7HTnIq2v9RX6EJ48i9AxJk=

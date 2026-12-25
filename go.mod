@@ -5,8 +5,8 @@ go 1.27.0
 toolchain go1.27.5
 
 require (
-	github.com/Herrscherd/herrscher-contracts v0.76.1-0.20261211050523-82153e0fd522
-	github.com/Herrscherd/herrscher-orchestrator v0.8.1-0.20261211051510-45895ea9e39c
+	github.com/Herrscherd/herrscher-contracts v0.129.0
+	github.com/Herrscherd/herrscher-orchestrator v0.12.0
 )
 
 require (
