@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	contracts "github.com/Herrscherd/herrscher-contracts"
+	"github.com/Herrscherd/herrscher-contracts/memory"
 )
 
 const twoValid = `[
@@ -20,7 +20,7 @@ func TestParseCandidates_MapsFieldsAndScope(t *testing.T) {
 	if cs[0].Private || !cs[1].Private {
 		t.Fatalf("scope routing wrong: %v / %v", cs[0].Private, cs[1].Private)
 	}
-	if cs[0].Node.Kind != contracts.KindDecision {
+	if cs[0].Node.Kind != memory.KindDecision {
 		t.Fatalf("kind: got %q", cs[0].Node.Kind)
 	}
 	if cs[0].Node.Meta["capturedBy"] != "llm-extractor" {
@@ -118,13 +118,13 @@ func TestParseCandidates_NormalizesLinks(t *testing.T) {
 	if len(links) != 3 {
 		t.Fatalf("want 3 links (empty-To dropped), got %d", len(links))
 	}
-	if links[0].To != "projects/x/index" || links[0].Rel != contracts.RelAppliesTo {
+	if links[0].To != "projects/x/index" || links[0].Rel != memory.RelAppliesTo {
 		t.Fatalf("default rel not applied: %+v", links[0])
 	}
 	if links[1].To != "y" || links[1].Rel != "relates-to" {
 		t.Fatalf("explicit rel not preserved: %+v", links[1])
 	}
-	if links[2].To != "z" || links[2].Rel != contracts.RelAppliesTo {
+	if links[2].To != "z" || links[2].Rel != memory.RelAppliesTo {
 		t.Fatalf("whitespace not trimmed / rel default: %+v", links[2])
 	}
 }
@@ -151,13 +151,13 @@ func TestStableKey_NonSluggableTitlesGetDistinctKeys(t *testing.T) {
 }
 
 func TestMapKind_UnknownFallsBackToSession(t *testing.T) {
-	if mapKind("architecture") != contracts.KindArchitecture {
+	if mapKind("architecture") != memory.KindArchitecture {
 		t.Fatal("known kind lost")
 	}
-	if mapKind("wibble") != contracts.KindSession {
+	if mapKind("wibble") != memory.KindSession {
 		t.Fatal("unknown kind should fall back to session")
 	}
-	if mapKind(" Transcript ") != contracts.KindSession {
+	if mapKind(" Transcript ") != memory.KindSession {
 		t.Fatal("transcript is not a curated kind and should fall back to session")
 	}
 }

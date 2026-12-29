@@ -4,34 +4,34 @@ import (
 	"context"
 	"testing"
 
-	contracts "github.com/Herrscherd/herrscher-contracts"
+	"github.com/Herrscherd/herrscher-contracts/memory"
 	orchestrator "github.com/Herrscherd/herrscher-orchestrator"
 )
 
 type memStub struct {
-	nodes map[string]contracts.Node
+	nodes map[string]memory.Node
 	links [][3]string
 }
 
 func newMemStub(transcript string) *memStub {
-	return &memStub{nodes: map[string]contracts.Node{
-		"sessions/sess-1": {Key: "sessions/sess-1", Kind: contracts.KindSession, Body: transcript},
+	return &memStub{nodes: map[string]memory.Node{
+		"sessions/sess-1": {Key: "sessions/sess-1", Kind: memory.KindSession, Body: transcript},
 	}}
 }
 
-func (m *memStub) Recall(_ context.Context, key string, _ int) (contracts.Subgraph, error) {
-	return contracts.Subgraph{Root: m.nodes[key]}, nil
+func (m *memStub) Recall(_ context.Context, key string, _ int) (memory.Subgraph, error) {
+	return memory.Subgraph{Root: m.nodes[key]}, nil
 }
 
-func (m *memStub) Record(_ context.Context, n contracts.Node) error {
+func (m *memStub) Record(_ context.Context, n memory.Node) error {
 	if m.nodes == nil {
-		m.nodes = make(map[string]contracts.Node)
+		m.nodes = make(map[string]memory.Node)
 	}
 	m.nodes[n.Key] = n
 	return nil
 }
 
-func (m *memStub) Search(context.Context, contracts.Query) ([]contracts.Node, error) {
+func (m *memStub) Search(context.Context, memory.Query) ([]memory.Node, error) {
 	return nil, nil
 }
 
@@ -54,7 +54,7 @@ func (m *memStub) Close() error { return nil }
 
 func TestLearnerConsolidate_RecordsScopedNodes(t *testing.T) {
 	mem := newMemStub("we decided to use NATS; agent learned a flock trick")
-	scope := contracts.MemoryScope{Project: "projects/game", Agent: "agents/bob"}
+	scope := memory.Scope{Project: "projects/game", Agent: "agents/bob"}
 	ex := New(&fakeBackend{reply: twoValid})
 
 	learner := orchestrator.NewLearner(mem, "sess-1", scope, ex, "/nonexistent/journal.log", 0)
@@ -69,11 +69,11 @@ func TestLearnerConsolidate_RecordsScopedNodes(t *testing.T) {
 	if _, ok := mem.nodes["skills/learned-flock-trick"]; !ok {
 		t.Fatalf("private skill not recorded; nodes: %v", keys(mem.nodes))
 	}
-	assertLink(t, mem.links, "projects/game", "facts/decision/use-nats", contracts.RelContains)
-	assertLink(t, mem.links, "agents/bob", "skills/learned-flock-trick", contracts.RelContains)
+	assertLink(t, mem.links, "projects/game", "facts/decision/use-nats", memory.RelContains)
+	assertLink(t, mem.links, "agents/bob", "skills/learned-flock-trick", memory.RelContains)
 }
 
-func keys(m map[string]contracts.Node) []string {
+func keys(m map[string]memory.Node) []string {
 	out := make([]string, 0, len(m))
 	for k := range m {
 		out = append(out, k)

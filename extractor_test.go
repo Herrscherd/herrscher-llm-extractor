@@ -13,6 +13,7 @@ import (
 	"time"
 
 	contracts "github.com/Herrscherd/herrscher-contracts"
+	"github.com/Herrscherd/herrscher-contracts/backend"
 )
 
 type fakeBackend struct {
@@ -22,7 +23,7 @@ type fakeBackend struct {
 	got   contracts.Prompt
 }
 
-func (f *fakeBackend) Respond(_ context.Context, p contracts.Prompt, _ func(contracts.BackendEvent)) (string, error) {
+func (f *fakeBackend) Respond(_ context.Context, p contracts.Prompt, _ func(backend.Event)) (string, error) {
 	f.mu.Lock()
 	f.got = p
 	f.mu.Unlock()
@@ -88,7 +89,7 @@ func TestOptions_ThresholdAndMax(t *testing.T) {
 
 func TestExtract_ConcurrentLazyInitIsRaceFree(t *testing.T) {
 	e := &LLMExtractor{
-		newBackend: func(context.Context) (contracts.Backend, error) { return &fakeBackend{reply: twoValid}, nil },
+		newBackend: func(context.Context) (backend.Backend, error) { return &fakeBackend{reply: twoValid}, nil },
 		threshold:  defaultThreshold,
 		max:        defaultMax,
 	}
@@ -143,7 +144,7 @@ func TestExtract_BuildErrorWrappingDeadlineWithLiveContextIsRebuilt(t *testing.T
 	buildErr := fmt.Errorf("plugin handshake: %w", context.DeadlineExceeded)
 	calls := 0
 	e := &LLMExtractor{
-		newBackend: func(context.Context) (contracts.Backend, error) {
+		newBackend: func(context.Context) (backend.Backend, error) {
 			calls++
 			if calls == 1 {
 				return nil, buildErr
@@ -173,7 +174,7 @@ func assertLazyBuildFailure(t *testing.T, callerCtx func() context.Context, buil
 	ctx := callerCtx()
 	calls := 0
 	e := &LLMExtractor{
-		newBackend: func(context.Context) (contracts.Backend, error) {
+		newBackend: func(context.Context) (backend.Backend, error) {
 			calls++
 			return nil, buildErr
 		},
@@ -201,7 +202,7 @@ func assertLazyBuildFailure(t *testing.T, callerCtx func() context.Context, buil
 func TestExtract_BackendBuildNotAttemptedOnEmptyInputs(t *testing.T) {
 	calls := 0
 	e := &LLMExtractor{
-		newBackend: func(context.Context) (contracts.Backend, error) {
+		newBackend: func(context.Context) (backend.Backend, error) {
 			calls++
 			return &fakeBackend{reply: twoValid}, nil
 		},
@@ -221,7 +222,7 @@ func TestExtract_LazyBackendReceivesCallerContext(t *testing.T) {
 	cancel()
 	var seenCancelled bool
 	e := &LLMExtractor{
-		newBackend: func(c context.Context) (contracts.Backend, error) {
+		newBackend: func(c context.Context) (backend.Backend, error) {
 			seenCancelled = c.Err() != nil
 			return nil, c.Err()
 		},
@@ -249,7 +250,7 @@ func TestExtract_ConcurrentCallersBuildBackendOnce(t *testing.T) {
 	entered := make(chan struct{}, 8)
 	release := make(chan struct{})
 	e := &LLMExtractor{
-		newBackend: func(context.Context) (contracts.Backend, error) {
+		newBackend: func(context.Context) (backend.Backend, error) {
 			calls.Add(1)
 			entered <- struct{}{}
 			<-release
@@ -291,7 +292,7 @@ func TestExtract_WaiterTakesOverWhenBuilderIsCancelled(t *testing.T) {
 	var calls atomic.Int32
 	entered := make(chan struct{}, 1)
 	e := &LLMExtractor{
-		newBackend: func(ctx context.Context) (contracts.Backend, error) {
+		newBackend: func(ctx context.Context) (backend.Backend, error) {
 			if calls.Add(1) == 1 {
 				entered <- struct{}{}
 				<-ctx.Done()
@@ -334,7 +335,7 @@ func TestExtract_PanickingBuildIsRetried(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 		e := &LLMExtractor{
-			newBackend: func(context.Context) (contracts.Backend, error) {
+			newBackend: func(context.Context) (backend.Backend, error) {
 				calls++
 				if calls == 1 {
 					panic("factory bug")
@@ -370,7 +371,7 @@ func TestExtract_WaiterLeavesWhenItsContextEnds(t *testing.T) {
 	entered := make(chan struct{}, 1)
 	release := make(chan struct{})
 	e := &LLMExtractor{
-		newBackend: func(context.Context) (contracts.Backend, error) {
+		newBackend: func(context.Context) (backend.Backend, error) {
 			entered <- struct{}{}
 			<-release
 			return &fakeBackend{reply: twoValid}, nil

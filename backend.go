@@ -6,7 +6,8 @@ import (
 	"os"
 	"strings"
 
-	contracts "github.com/Herrscherd/herrscher-contracts"
+	"github.com/Herrscherd/herrscher-contracts/backend"
+	"github.com/Herrscherd/herrscher-contracts/plugin"
 )
 
 func curationEnv(base func(string) string) func(string) string {
@@ -21,21 +22,21 @@ func curationEnv(base func(string) string) func(string) string {
 
 var errNoBackend = errors.New("no curation backend registered")
 
-func backendFrom(ctx context.Context, plugins []contracts.Plugin, getenv func(string) string) (contracts.Backend, error) {
+func backendFrom(ctx context.Context, plugins []plugin.Plugin, getenv func(string) string) (backend.Backend, error) {
 	for index := range plugins {
-		plugin := &plugins[index]
-		if plugin.Backend == nil {
+		declared := &plugins[index]
+		if declared.Backend == nil {
 			continue
 		}
-		cfg, err := contracts.Resolve(plugin.Manifest.Config, getenv)
+		cfg, err := plugin.Resolve(declared.Manifest.Config, getenv)
 		if err != nil {
 			return nil, err
 		}
-		return plugin.Backend(ctx, cfg)
+		return declared.Backend(ctx, cfg)
 	}
 	return nil, errNoBackend
 }
 
-func lazyBackend(ctx context.Context) (contracts.Backend, error) {
-	return backendFrom(ctx, contracts.Default.Backends(), curationEnv(os.Getenv))
+func lazyBackend(ctx context.Context) (backend.Backend, error) {
+	return backendFrom(ctx, plugin.Default.Backends(), curationEnv(os.Getenv))
 }
