@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	contracts "github.com/Herrscherd/herrscher-contracts"
+	"github.com/Herrscherd/herrscher-contracts/backend"
+	"github.com/Herrscherd/herrscher-contracts/plugin"
 )
 
 func TestCurationEnv_OverridesModelKeysOnly(t *testing.T) {
@@ -38,10 +40,10 @@ func TestCurationEnv_NoOverridePassesThrough(t *testing.T) {
 
 func TestBackendFrom_BuildsFirstBackendPlugin(t *testing.T) {
 	built := &fakeBackend{}
-	plugins := []contracts.Plugin{
+	plugins := []plugin.Plugin{
 		{Manifest: contracts.Manifest{Category: contracts.CategoryBackend, Config: []contracts.Setting{
 			{Key: "model", Env: "CLAUDE_MODEL"},
-		}}, Backend: func(_ context.Context, cfg contracts.PluginConfig) (contracts.Backend, error) {
+		}}, Backend: func(_ context.Context, cfg contracts.PluginConfig) (backend.Backend, error) {
 			if cfg.Get("model") != "cheap" {
 				t.Fatalf("curation model not resolved into cfg: %q", cfg.Get("model"))
 			}
@@ -72,9 +74,9 @@ func TestBackendFrom_NoBackendRegisteredIsNoOp(t *testing.T) {
 
 func TestBackendFrom_SkipsPluginsWithoutBackendFactory(t *testing.T) {
 	built := &fakeBackend{}
-	plugins := []contracts.Plugin{
+	plugins := []plugin.Plugin{
 		{Manifest: contracts.Manifest{Category: contracts.CategoryBackend}},
-		{Manifest: contracts.Manifest{Category: contracts.CategoryBackend}, Backend: func(_ context.Context, _ contracts.PluginConfig) (contracts.Backend, error) {
+		{Manifest: contracts.Manifest{Category: contracts.CategoryBackend}, Backend: func(_ context.Context, _ contracts.PluginConfig) (backend.Backend, error) {
 			return built, nil
 		}},
 	}
@@ -85,10 +87,10 @@ func TestBackendFrom_SkipsPluginsWithoutBackendFactory(t *testing.T) {
 }
 
 func TestBackendFrom_ResolveErrorPropagates(t *testing.T) {
-	plugins := []contracts.Plugin{
+	plugins := []plugin.Plugin{
 		{Manifest: contracts.Manifest{Category: contracts.CategoryBackend, Config: []contracts.Setting{
 			{Key: "model", Env: "CLAUDE_MODEL", Required: true},
-		}}, Backend: func(_ context.Context, _ contracts.PluginConfig) (contracts.Backend, error) {
+		}}, Backend: func(_ context.Context, _ contracts.PluginConfig) (backend.Backend, error) {
 			return &fakeBackend{}, nil
 		}},
 	}

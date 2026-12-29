@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	contracts "github.com/Herrscherd/herrscher-contracts"
+	"github.com/Herrscherd/herrscher-contracts/memory"
 	orchestrator "github.com/Herrscherd/herrscher-orchestrator"
 )
 
@@ -83,7 +83,7 @@ func candidateArray(reply string) []rawCandidate {
 	return nil
 }
 
-func toNode(raw rawCandidate, title string) contracts.Node {
+func toNode(raw rawCandidate, title string) memory.Node {
 	meta := map[string]string{"capturedBy": capturedBy}
 	if d := strings.TrimSpace(raw.Domain); d != "" {
 		meta["domain"] = d
@@ -91,7 +91,7 @@ func toNode(raw rawCandidate, title string) contracts.Node {
 	if len(raw.Tags) > 0 {
 		meta["tags"] = strings.Join(raw.Tags, ",")
 	}
-	var links []contracts.Link
+	var links []memory.Link
 	for _, link := range raw.Links {
 		target := strings.TrimSpace(link.To)
 		if target == "" {
@@ -99,12 +99,12 @@ func toNode(raw rawCandidate, title string) contracts.Node {
 		}
 		rel := strings.TrimSpace(link.Rel)
 		if rel == "" {
-			rel = contracts.RelAppliesTo
+			rel = memory.RelAppliesTo
 		}
-		links = append(links, contracts.Link{To: target, Rel: rel})
+		links = append(links, memory.Link{To: target, Rel: rel})
 	}
 	kind := mapKind(raw.Kind)
-	return contracts.Node{
+	return memory.Node{
 		Key:   stableKey(kind, title, raw.Private),
 		Kind:  kind,
 		Title: title,
@@ -114,30 +114,30 @@ func toNode(raw rawCandidate, title string) contracts.Node {
 	}
 }
 
-func allowedKinds() []contracts.NodeKind {
-	return []contracts.NodeKind{
-		contracts.KindOrganization,
-		contracts.KindProject,
-		contracts.KindRepo,
-		contracts.KindServer,
-		contracts.KindArchitecture,
-		contracts.KindProduction,
-		contracts.KindDecision,
-		contracts.KindUser,
-		contracts.KindAgent,
-		contracts.KindDomain,
+func allowedKinds() []memory.NodeKind {
+	return []memory.NodeKind{
+		memory.KindOrganization,
+		memory.KindProject,
+		memory.KindRepo,
+		memory.KindServer,
+		memory.KindArchitecture,
+		memory.KindProduction,
+		memory.KindDecision,
+		memory.KindUser,
+		memory.KindAgent,
+		memory.KindDomain,
 	}
 }
 
-func mapKind(s string) contracts.NodeKind {
-	kind := contracts.NodeKind(strings.ToLower(strings.TrimSpace(s)))
+func mapKind(s string) memory.NodeKind {
+	kind := memory.NodeKind(strings.ToLower(strings.TrimSpace(s)))
 	if slices.Contains(allowedKinds(), kind) {
 		return kind
 	}
-	return contracts.KindSession
+	return memory.KindSession
 }
 
-func stableKey(kind contracts.NodeKind, title string, private bool) string {
+func stableKey(kind memory.NodeKind, title string, private bool) string {
 	prefix := "facts/" + string(kind)
 	if private {
 		prefix = "skills"

@@ -7,17 +7,17 @@ import (
 	"strings"
 	"sync"
 
-	contracts "github.com/Herrscherd/herrscher-contracts"
+	"github.com/Herrscherd/herrscher-contracts/backend"
 	orchestrator "github.com/Herrscherd/herrscher-orchestrator"
 )
 
-// LLMExtractor is the open, reference Extractor: it asks a contracts.Backend to
+// LLMExtractor is the open, reference Extractor: it asks a backend.Backend to
 // distill a stretch of work (journal + transcript) into memory candidates. The
 // backend is either injected (New) or built lazily from the plugin registry on
 // first use (the registered default, see register.go and backend.go).
 type LLMExtractor struct {
-	backend    contracts.Backend
-	newBackend func(context.Context) (contracts.Backend, error)
+	backend    backend.Backend
+	newBackend func(context.Context) (backend.Backend, error)
 	mu         sync.Mutex
 	building   chan struct{}
 	built      bool
@@ -41,8 +41,8 @@ func WithMax(m int) Option { return func(e *LLMExtractor) { e.max = m } }
 
 // New builds an extractor over an explicit backend (tests and callers that
 // already hold a model edge).
-func New(backend contracts.Backend, opts ...Option) *LLMExtractor {
-	extractor := &LLMExtractor{backend: backend, threshold: defaultThreshold, max: defaultMax}
+func New(engine backend.Backend, opts ...Option) *LLMExtractor {
+	extractor := &LLMExtractor{backend: engine, threshold: defaultThreshold, max: defaultMax}
 	for _, o := range opts {
 		o(extractor)
 	}
@@ -74,11 +74,11 @@ func (e *LLMExtractor) Extract(ctx context.Context, journal, transcript string) 
 	if strings.TrimSpace(journal) == "" && strings.TrimSpace(transcript) == "" {
 		return nil, nil
 	}
-	backend := e.resolveBackend(ctx)
-	if backend == nil {
+	engine := e.resolveBackend(ctx)
+	if engine == nil {
 		return nil, nil
 	}
-	raw, err := backend.Respond(ctx, extractionPrompt(journal, transcript), nil)
+	raw, err := engine.Respond(ctx, extractionPrompt(journal, transcript), nil)
 	if err != nil {
 		return nil, fmt.Errorf("llmextractor: curation respond: %w", err)
 	}
@@ -98,16 +98,16 @@ func (e *LLMExtractor) BackendErr() error {
 	return fmt.Errorf("llmextractor: build curation backend: %w", e.backendErr)
 }
 
-func (e *LLMExtractor) resolveBackend(ctx context.Context) contracts.Backend {
+func (e *LLMExtractor) resolveBackend(ctx context.Context) backend.Backend {
 	if e.newBackend == nil {
 		return e.backend
 	}
 	for {
 		e.mu.Lock()
 		if e.built {
-			backend := e.backend
+			engine := e.backend
 			e.mu.Unlock()
-			return backend
+			return engine
 		}
 		if e.building == nil {
 			done := make(chan struct{})
@@ -125,16 +125,16 @@ func (e *LLMExtractor) resolveBackend(ctx context.Context) contracts.Backend {
 	}
 }
 
-func (e *LLMExtractor) build(ctx context.Context, done chan struct{}) contracts.Backend {
+func (e *LLMExtractor) build(ctx context.Context, done chan struct{}) backend.Backend {
 	completed := false
 	defer func() {
 		if !completed {
 			e.abandon(done)
 		}
 	}()
-	backend, err := e.newBackend(ctx)
+	engine, err := e.newBackend(ctx)
 	completed = true
-	return e.settle(ctx, done, backend, err)
+	return e.settle(ctx, done, engine, err)
 }
 
 func (e *LLMExtractor) abandon(done chan struct{}) {
@@ -144,7 +144,7 @@ func (e *LLMExtractor) abandon(done chan struct{}) {
 	close(done)
 }
 
-func (e *LLMExtractor) settle(ctx context.Context, done chan struct{}, backend contracts.Backend, err error) contracts.Backend {
+func (e *LLMExtractor) settle(ctx context.Context, done chan struct{}, engine backend.Backend, err error) backend.Backend {
 	if errors.Is(err, errNoBackend) {
 		err = nil
 	}
@@ -159,8 +159,8 @@ func (e *LLMExtractor) settle(ctx context.Context, done chan struct{}, backend c
 		e.backendErr, e.built = err, true
 		return nil
 	}
-	e.backend, e.built = backend, true
-	return backend
+	e.backend, e.built = engine, true
+	return engine
 }
 
 func isContextError(err error) bool {

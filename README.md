@@ -19,15 +19,15 @@ It extends the orchestrator: it registers itself as
 `orchestrator.RegisterExtractor("llm", …)`, so a session selects it with
 `--extractor llm`.
 
-It also registers a `contracts.Plugin` of the extractor category under the kind
+It also registers a `plugin.Plugin` of the extractor category under the kind
 `llm`. That plugin carries no port: it only declares the module's place in the
 setup.
 
 It implements `orchestrator.Extractor`, which is
 `Extract(ctx, journal, transcript) ([]orchestrator.Candidate, error)`.
 
-It consumes `contracts.Backend`: the first backend plugin in
-`contracts.Default.Backends()`, built lazily on the first `Extract`.
+It consumes `backend.Backend`: the first backend plugin in
+`plugin.Default.Backends()`, built lazily on the first `Extract`.
 
 ## Install
 
@@ -60,7 +60,7 @@ Two knobs have no environment equivalent and are set in code:
 
 ## What it writes
 
-Each candidate becomes a `contracts.Node` with a **stable key**:
+Each candidate becomes a `memory.Node` with a **stable key**:
 `facts/<kind>/<slug>` for shared facts, `skills/<slug>` for agent-private ones. So
 re-extraction upserts instead of duplicating. A title that slugs to nothing falls
 back to a deterministic FNV hash rather than colliding on an empty key.
